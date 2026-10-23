@@ -1,0 +1,29 @@
+include LICENSE
+include README.md
+include PROOF_ENGINE_3_WORKFLOW.md
+recursive-include skills *
+recursive-include scripts *.py
+recursive-include tests *.py
+global-exclude __pycache__
+global-exclude *.py[cod]
+global-exclude *.private.*
+global-exclude .env*
+global-exclude *.key
+global-exclude *.pem
+global-exclude *credential*
+global-exclude *credentials*
+prune .private
+prune private
+prune profile
+prune profiles
+prune session
+prune sessions
+prune credential
+prune credentials
+prune key
+prune keys
+recursive-exclude skills .private/* private/* profile/* profiles/* session/* sessions/* credential/* credentials/* key/* keys/*
+recursive-exclude src .private/* private/* profile/* profiles/* session/* sessions/* credential/* credentials/* key/* keys/*
+recursive-exclude tests .private/* private/* profile/* profiles/* session/* sessions/* credential/* credentials/* key/* keys/*
+recursive-exclude scripts .private/* private/* profile/* profiles/* session/* sessions/* credential/* credentials/* key/* keys/*
+

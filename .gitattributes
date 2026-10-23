@@ -1,0 +1,2 @@
+# Preserve reviewed source bytes across Git checkouts and package builds.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

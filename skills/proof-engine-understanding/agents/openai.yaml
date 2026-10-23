@@ -1,0 +1,4 @@
+interface:
+  display_name: "Proof Engine Understanding"
+  short_description: "Kernel-backed papers and audited reader understanding"
+  default_prompt: "Use $proof-engine-understanding to prepare this result and guide me through the paper until I pass its understanding audit."
