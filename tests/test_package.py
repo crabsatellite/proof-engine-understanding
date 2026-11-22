@@ -143,11 +143,11 @@ class PackageTest(unittest.TestCase):
         output = io.StringIO()
         with patch("sys.stdout", output):
             self.assertEqual(main(["--version"]), 0)
-        self.assertEqual(__version__, "1.0.1")
+        self.assertEqual(__version__, "1.0.2")
         self.assertEqual(FRAMEWORK_GENERATION, "3.0")
         self.assertEqual(
             output.getvalue().strip(),
-            "proof-engine-understanding 1.0.1 (Proof Engine 3.0)",
+            "proof-engine-understanding 1.0.2 (Proof Engine 3.0)",
         )
 
     def test_profile_status_reuses_paper_profile_loader(self) -> None:
@@ -190,7 +190,7 @@ class PackageTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(completed.returncode, 0, completed.stdout)
-        self.assertIn("proof-engine-understanding 1.0.1", completed.stdout)
+        self.assertIn("proof-engine-understanding 1.0.2", completed.stdout)
 
     def test_session_command_fails_clearly_without_paper_component(self) -> None:
         environment = os.environ.copy()

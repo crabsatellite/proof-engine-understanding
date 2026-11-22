@@ -1,8 +1,11 @@
 # Proof Engine Understanding
 
-Software version 1.0.1.
+Software version 1.0.2.
 
 Start with a paper or draft. The assistant can read it and prepare the evidence. Once the draft and its Lean proof pass the entry check, Understanding 3.0 helps the reader learn the result and demonstrate that they can explain and apply it.
+
+For a first investigation that will produce the paper and proof as well,
+start with the [Proof Engine first-project guide](https://github.com/crabsatellite/proof-engine-research#new-to-proof-engine).
 
 ## Give the assistant what you have
 
@@ -17,6 +20,13 @@ The assistant opens a formal session once all of these are ready for the same ve
 - **Paper-to-Lean correspondence and readiness reviews** that bind the proof to the intended mathematics and the learning inventory.
 
 If something is missing, name the first missing result or evidence and prepare it before opening a session. A PDF-only request can receive a first preliminary explanation as soon as the assistant reads the source. Formalization can continue separately with its verification status visible. A draft is fine. The formal gate concerns mathematical correctness and correspondence. Install the current source or the matching wheel so the runtime enforces it.
+
+For a first-project handoff, a real person checks every in-scope paper endpoint
+against the exact Lean declarations before formal entry. The assistant prepares
+the side-by-side material and records the person's judgments. Use the
+[human endpoint review contract](skills/proof-engine-understanding/references/outcome.md#first-project-human-endpoint-review)
+and `session init --require-human-endpoint-review`. This records the person's
+correspondence check. Demonstrated understanding is assessed during the session.
 
 ## Setup for the assistant
 

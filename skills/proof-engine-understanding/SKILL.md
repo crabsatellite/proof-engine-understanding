@@ -20,6 +20,12 @@ missing or stale evidence to its authorized run-or-reuse workflow. A PDF-only
 request begins preparation. Preliminary explanations may proceed with the
 verification gap visible outside the formal session.
 
+For a first-project handoff, prepare paper locations, actual declarations and
+their definitions side by side for a real person's review. Record each of their
+own decisions in [the human endpoint contract](references/outcome.md#first-project-human-endpoint-review)
+and use `session init --require-human-endpoint-review`. While that review is
+pending, give only preparation or preliminary explanations.
+
 In teaching, introduce technical detail when the reader needs it to follow an
 inference or test a boundary. Ask them for their own answers. Open manifests,
 commands and Skill mechanics only when relevant to their decision, an audit, or

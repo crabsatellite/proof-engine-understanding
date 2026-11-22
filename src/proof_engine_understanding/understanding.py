@@ -138,6 +138,38 @@ def _review_assurance(manifest: dict, gaps: list[str]) -> dict[str, object]:
     }
 
 
+def _validate_human_endpoint_review(
+    review: Any, roots: list[str], artifacts: dict[str, dict],
+) -> None:
+    """Check coverage and current artifact identity of the declared human review."""
+    if not isinstance(review, dict) or review.get("reviewer_kind") != "human" or not _text(review.get("reviewer_id")):
+        raise ValidationError("Endpoint review requires a declared human reviewer and reviewer_id")
+    reviewed_roles = {
+        "manuscript-source", "manuscript-pdf", "formal-source",
+        "theorem-map", "kernel-policy", "kernel-receipt",
+    }
+    expected = {
+        artifact_id: artifact["sha256"] for artifact_id, artifact in artifacts.items()
+        if artifact["role"] in reviewed_roles
+    }
+    if review.get("artifact_hashes") != expected:
+        raise ValidationError("Human endpoint review does not match the current paper and proof")
+    endpoints = _array(review.get("endpoints"), "Human endpoint judgments")
+    matched: set[str] = set()
+    for entry in endpoints:
+        if not isinstance(entry, dict) or not all(
+            _text(entry.get(field)) for field in ("lean_declaration", "human_observation")
+        ):
+            raise ValidationError("Each human endpoint judgment needs a declaration and observation")
+        _unique_text_array(entry.get("paper_locators"), "Human-reviewed paper locations")
+        declaration = entry["lean_declaration"]
+        if entry.get("decision") != "match" or declaration in matched:
+            raise ValidationError("Human endpoint review has a duplicate or an unresolved judgment")
+        matched.add(declaration)
+    if matched != set(roots):
+        raise ValidationError("Human endpoint review must cover every exact kernel endpoint")
+
+
 def outcome(project: Path, relative: str) -> tuple[dict, dict[str, dict], list[dict], list[str]]:
     manifest_path = resolve_inside(project, relative)
     manifest = load_json(manifest_path)
@@ -312,6 +344,17 @@ def outcome(project: Path, relative: str) -> tuple[dict, dict[str, dict], list[d
     receipt_path = resolve_inside(project, policy.get("receipt_path", ""))
     if not any(x["role"] == "kernel-receipt" and resolve_inside(project, x["path"]) == receipt_path for x in artifacts.values()):
         raise ValidationError("Outcome must bind the policy's signed kernel receipt")
+    entry_policy = manifest.get("entry_policy", {"human_endpoint_review_required": False})
+    if (
+        not isinstance(entry_policy, dict)
+        or set(entry_policy) != {"human_endpoint_review_required"}
+        or type(entry_policy["human_endpoint_review_required"]) is not bool
+    ):
+        raise ValidationError("Entry policy must declare whether human endpoint review is required")
+    if entry_policy["human_endpoint_review_required"] and "human_endpoint_review" not in manifest:
+        raise ValidationError("Formal first-project session requires human endpoint review")
+    if "human_endpoint_review" in manifest:
+        _validate_human_endpoint_review(manifest["human_endpoint_review"], roots, artifacts)
     reviews = manifest.get("reviews", {})
     if not isinstance(reviews, dict):
         raise ValidationError("Outcome reviews must be an object")
@@ -391,6 +434,14 @@ def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False
         raise ValidationError("Outcome changed; reconcile explicitly instead of reusing old mastery")
     manifest, artifacts, items, gaps = outcome(project, state["outcome_manifest"])
     independent_review = _review_assurance(manifest, gaps)
+    human_review = manifest.get("human_endpoint_review")
+    human_review_assurance = None
+    if human_review is not None:
+        human_review_assurance = {
+            "status": "declared-human-review-recorded",
+            "required": manifest.get("entry_policy", {}).get("human_endpoint_review_required", False),
+            "sha256": sha256_bytes(canonical_json(human_review)),
+        }
     ids = {item["id"] for item in items}
     indexed = {item["id"]: item for item in items}
     item_sha256s = {item_id: sha256_bytes(canonical_json(item)) for item_id, item in indexed.items()}
@@ -539,7 +590,8 @@ def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False
             matches = (prior.get("complete") is True and prior.get("session_sha256") == sha256_file(path)
                        and prior.get("outcome_manifest_sha256") == outcome_sha256
                        and prior.get("kernel_verified") is True
-                       and prior.get("independent_review") == independent_review)
+                       and prior.get("independent_review") == independent_review
+                       and prior.get("human_endpoint_review") == human_review_assurance)
             completion_state = ("current" if verify_kernel and not gaps else "matching-session-unverified") if matches else "stale"
         except (PaperInfrastructureError, ValueError, TypeError):
             completion_state = "invalid"
@@ -549,6 +601,7 @@ def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False
             "evidence_complete": not gaps, "kernel_verified": kernel_report is not None,
             "complete": not gaps and kernel_report is not None,
             "independent_review": independent_review,
+            "human_endpoint_review": human_review_assurance,
             "semantic_judgment": "requires-actual-agent-review", "kernel_receipt": kernel_report,
             "completion_receipt": completion_state}
 
@@ -561,7 +614,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--outcome")
     parser.add_argument("--reader")
     parser.add_argument("--key", type=Path)
+    parser.add_argument("--require-human-endpoint-review", action="store_true",
+                        help="require a current human endpoint review when opening a first-project session")
     args = parser.parse_args(argv)
+    if args.require_human_endpoint_review and args.command != "init":
+        parser.error("--require-human-endpoint-review is an init option")
     try:
         project = args.project.resolve()
         session_path = resolve_inside(project, args.session)
@@ -573,6 +630,10 @@ def main(argv: list[str] | None = None) -> int:
             manifest_path = resolve_inside(project, args.outcome)
             manifest_hash = sha256_file(manifest_path)
             manifest, artifacts, _, gaps = outcome(project, args.outcome)
+            if args.require_human_endpoint_review and not manifest.get("entry_policy", {}).get(
+                "human_endpoint_review_required", False
+            ):
+                raise ValidationError("Formal first-project session requires a persistent human endpoint review policy")
             if gaps:
                 raise ValidationError("Outcome is not ready for a formal session: " + ", ".join(gaps))
             _verify_outcome_kernel(project, manifest, artifacts, args.key)

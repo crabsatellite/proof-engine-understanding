@@ -16,7 +16,9 @@ interaction_review, events, open_questions and final_audit.
 Init checks manuscript and Lean proof readiness, verifies the signed kernel receipt
 against exact inputs, and produces an empty incomplete
 reader record; it refuses an existing session path. It does not bootstrap a
-paper-only request or generate formalization, reviews or signed receipts.
+paper-only request or generate formalization, reviews or signed receipts. For
+the first-project route, add `--require-human-endpoint-review` and follow the
+[human endpoint review contract](outcome.md#first-project-human-endpoint-review).
 
 Background records language, goal, an observation based on the reader's answers,
 and nonempty paper-specific probes. Each probe keeps its prompt, raw response and

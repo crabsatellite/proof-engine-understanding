@@ -712,6 +712,79 @@ class UnderstandingTest(unittest.TestCase):
         self.assertIn("requires the corresponding Lean source", output.call_args.args[0])
         self.assertFalse((self.root / "first-session.json").exists())
 
+    def test_first_project_init_requires_current_human_endpoint_judgments(self):
+        session = self.root / "first-project.json"
+        args = [
+            "init", "--project", str(self.root), "--session", session.name,
+            "--reader", "reader", "--outcome", "outcome.json", "--key", str(self.key),
+            "--require-human-endpoint-review",
+        ]
+        with patch("builtins.print") as output:
+            self.assertEqual(main(args), 2)
+        self.assertIn("requires a persistent human endpoint review policy", output.call_args.args[0])
+        self.assertFalse(session.exists())
+        self.manifest["entry_policy"] = {"human_endpoint_review_required": True}
+        self.write_manifest(self.manifest)
+        with patch("builtins.print") as output:
+            self.assertEqual(main(args[:-1]), 2)
+        self.assertIn("requires human endpoint review", output.call_args.args[0])
+        self.assertFalse(session.exists())
+
+        review = {
+            "reviewer_kind": "human",
+            "reviewer_id": "synthetic-human-reviewer",
+            "artifact_hashes": {
+                artifact["id"]: artifact["sha256"] for artifact in self.artifacts
+                if artifact["role"] not in {"review", "inventory"}
+            },
+            "endpoints": [{
+                "lean_declaration": "Example.literalTheorem",
+                "paper_locators": ["Theorem 1", "Corollary 2 restatement"],
+                "decision": "match",
+                "human_observation": "Synthetic observation for the structural test only.",
+            }],
+        }
+        self.manifest["human_endpoint_review"] = review
+        self.write_manifest(self.manifest)
+        valid = copy.deepcopy(review)
+        failures = (
+            ({"reviewer_kind": "agent"}, "requires a declared human"),
+            ({"artifact_hashes": {}}, "does not match the current paper and proof"),
+            ({"endpoints": []}, "must cover every exact kernel endpoint"),
+            ({"endpoints": valid["endpoints"] * 2}, "duplicate or an unresolved judgment"),
+            ({"endpoints": [{**valid["endpoints"][0], "decision": "uncertain"}]},
+             "duplicate or an unresolved judgment"),
+        )
+        for updated, message in failures:
+            with self.subTest(message=message):
+                self.manifest["human_endpoint_review"] = {**valid, **updated}
+                self.write_manifest(self.manifest)
+                with patch("builtins.print") as output:
+                    self.assertEqual(main(args), 2)
+                self.assertIn(message, output.call_args.args[0])
+                self.assertFalse(session.exists())
+        self.manifest["human_endpoint_review"] = valid
+        self.write_manifest(self.manifest)
+        with patch("builtins.print"):
+            self.assertEqual(main(args), 0)
+        self.assertTrue(session.is_file())
+        learned = inspect_session(self.root, session.name)
+        self.assertEqual(learned["human_endpoint_review"]["status"], "declared-human-review-recorded")
+        self.assertTrue(learned["human_endpoint_review"]["required"])
+        self.assertEqual((self.root / "run-count.txt").read_text(), "1")
+
+        manuscript = next(a for a in self.artifacts if a["id"] == "paper-disclosure")
+        source = self.root / manuscript["path"]
+        source.write_bytes(source.read_bytes() + b"\n\nUpdated draft.\n")
+        manuscript["sha256"] = sha256_file(source)
+        self.rebind_reviews()
+        later = self.root / "after-draft-change.json"
+        args[args.index("--session") + 1] = later.name
+        with patch("builtins.print") as output:
+            self.assertEqual(main(args), 2)
+        self.assertIn("does not match the current paper and proof", output.call_args.args[0])
+        self.assertFalse(later.exists())
+
     def test_init_refuses_to_overwrite_and_complete_writes_bound_receipt(self):
         self.fill(); self.save()
         with patch("builtins.print"):

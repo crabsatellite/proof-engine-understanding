@@ -90,6 +90,37 @@ instructions in Paper Infrastructure's external profile; the optional
 Understanding profile contains only its runtime pointer. Do not publish a
 runtime merely to satisfy a local check.
 
+## First-project human endpoint review
+
+When receiving a first-project result from Research, wait for a real person to
+compare each in-scope paper claim with the checked Lean declaration and its
+definitions. They can be the author or an authorized human reviewer. Give
+them the exact version and help them read the terms before they decide. This
+is separate from independent technical review, author responsibility, and the
+reader's later unaided teach-back.
+
+Set `entry_policy: {"human_endpoint_review_required": true}` for this route
+and record the actual judgments in `human_endpoint_review`. The policy follows
+the outcome even if the CLI flag is omitted. Use these fields:
+
+- `reviewer_kind` is `human`, and `reviewer_id` identifies the actual person.
+- `artifact_hashes` maps each artifact ID to its hash for these roles:
+  `manuscript-source`, `manuscript-pdf`, `formal-source`, `theorem-map`,
+  `kernel-policy`, and `kernel-receipt`.
+- `endpoints` has one entry per exact `kernel_endpoints` declaration. Each
+  entry carries `lean_declaration`, `paper_locators` (a list), `decision` and
+  `human_observation`. A matched endpoint uses `decision: match` and the
+  human's own observation explaining the correspondence. Include all paper
+  locations that make use of that endpoint.
+
+Open the formal session with `session init --require-human-endpoint-review`.
+A present review is checked for coverage and exact versions on later reads.
+The completed session receipt records the declared review status and digest.
+The checker validates record contents. The assistant must obtain the real
+review, accurately preserve the human response, and keep the review local.
+Any uncertainty or unsupported endpoint keeps this handoff pending. A changed
+paper, proof, map, or receipt needs renewed confirmation on the changed scope.
+
 ## Human authorship and disclosure contract
 
 The manifest's `authorship` object records:

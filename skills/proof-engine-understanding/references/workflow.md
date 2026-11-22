@@ -37,6 +37,13 @@ passing correspondence and readiness reviews. Paper-only input starts the
 preparation phase. Any explanation during that phase remains preliminary and is
 recorded outside the formal reader session.
 
+For a first-project handoff, separately record the real human's review of every
+in-scope endpoint and use `session init --require-human-endpoint-review`.
+The assistant prepares the comparison and helps the person learn how to verify
+it. A reviewing agent can check or replay independently and can report what it
+found. The human's judgment and the reader's subsequent teach-back each require
+actual participation.
+
 ## A. Prepare a trustworthy, readable outcome
 
 Identify the original question, literal objects, hypotheses, quantifiers,
