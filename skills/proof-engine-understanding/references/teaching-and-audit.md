@@ -5,6 +5,20 @@ counts and each new operation. One visual concept per step is often useful.
 A reader can stop at any word, equation, drawing or inference; record the missing
 prerequisite and revise the explanation.
 
+Watch the response even if the reader does not ask to stop. A learner who
+repeats a term but applies it to the wrong case needs help at the point that
+term first mattered. A wrong reason for a correct answer also warrants closer
+attention. Switch to a small numerical, verbal, or visual example and invite
+a new prediction or explanation. Treat a short agreement or silence as
+uncertain. Background labels inform the choice of examples. Actual reasoning
+shows which prerequisites are in place.
+
+If a crucial step remains too hard, save the verified outcome and the first
+unresolved learning gap. Offer a smaller lesson at its true scope, or prepare
+materials for a real collaborator to read with the user. Keep the original
+full-paper audit pending until this reader supplies the required evidence.
+Record any helper's review and any independent mastery as separate work.
+
 HTML supports constructions, parameter variation, comparisons and proof inspection.
 Bind its examples to actual source objects and valid ranges. Finite experiments
 illustrate a theorem. The agent handles open questions and semantic grading;

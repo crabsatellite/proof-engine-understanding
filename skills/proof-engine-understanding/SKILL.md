@@ -87,7 +87,15 @@ Use the reader's demonstrated background, goals and language. If a prerequisite
 is unclear and affects the route, use a short example or focused question.
 Offer paper-specific keywords, formulas,
 constructions and algorithms for familiarity self-report. Build the route from
-the inventory's prerequisite graph.
+the inventory's prerequisite graph. Change the route when the reader's
+reasoning, prediction, or use of a term shows they have missed a step. Name
+the idea in ordinary language and use one concrete example before returning
+to notation. A degree or school level is context. Keep the user's tool setup
+and bookkeeping on the assistant's side.
+
+If targeted teaching still leaves a gap, preserve the verified outcome.
+Offer a smaller supported lesson or prepare materials for another human
+to work through it with the reader. Mark the original learning gap pending.
 
 Follow [teaching and audit](references/teaching-and-audit.md). Construct objects
 before abstract criteria, explain every new symbol, and distinguish definitions,

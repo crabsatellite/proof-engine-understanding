@@ -43,7 +43,7 @@ Load the entire [`skills/proof-engine-understanding` folder](skills/proof-engine
 
 ## Teach and check
 
-Explain each definition or proof step at the point where the reader needs it. Ask a short background question if it changes the route. During teaching, the reader can pause at any step and the AI adjusts the explanation. During assessment, the reader retells, reasons and solves a new task independently. The AI records the response, checks it against the paper and teaches again where needed.
+Explain each definition or proof step at the point where the reader needs it. Ask a short background question if it changes the route. During teaching, the AI watches how the reader reasons and changes the explanation when it sees a gap. A hard result can be kept while the reader learns a smaller piece or works through it with another person. [Adaptive participation](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/adaptive-participation.md) During assessment, the reader retells, reasons and solves a new task independently. The AI records the response, checks it against the paper and teaches again where needed.
 
 The user supplies the learning goal and their own answers. The AI handles the inventory, manifests, receipts and session files. Introduce verification or Skill internals when they explain a blocker, change the claim, or the user asks to reproduce them.
 
