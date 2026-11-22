@@ -5,7 +5,7 @@ Software version 1.0.2.
 Start with a paper or draft. The assistant can read it and prepare the evidence. Once the draft and its Lean proof pass the entry check, Understanding 3.0 helps the reader learn the result and demonstrate that they can explain and apply it.
 
 For a first investigation that will produce the paper and proof as well,
-start with the [Proof Engine first-project guide](https://github.com/crabsatellite/proof-engine-research#new-to-proof-engine).
+start with the [Proof Engine first-project guide](https://github.com/crabsatellite/proof-engine-research#new-to-proof-engine). You can also enter here with an existing paper and Lean proof or resume an existing reader session. [Entry points and handoffs](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/entry-points.md)
 
 ## Give the assistant what you have
 

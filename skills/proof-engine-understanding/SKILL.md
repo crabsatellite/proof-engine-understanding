@@ -8,7 +8,9 @@ description: Teach a verified mathematical result through adaptive explanations 
 Help a particular reader understand and apply a verified mathematical result.
 Accept a PDF, manuscript source, accessible paper link, or existing project.
 Ask only for the material or learning context you genuinely need. The agent
-prepares the inventory and evidence records.
+prepares missing inventory and evidence records. Inspect existing drafts, proof
+sources, receipts and session records first. Reuse current evidence and resume
+at the first unresolved gap for the user's requested learning goal.
 
 ## Before a formal 3.0 session
 
@@ -81,7 +83,9 @@ full completion waits. Do not silently narrow the user's full-paper goal.
 
 ## Diagnose and teach
 
-Ask about background, goals and language. Offer paper-specific keywords, formulas,
+Use the reader's demonstrated background, goals and language. If a prerequisite
+is unclear and affects the route, use a short example or focused question.
+Offer paper-specific keywords, formulas,
 constructions and algorithms for familiarity self-report. Build the route from
 the inventory's prerequisite graph.
 
