@@ -23,7 +23,7 @@ from proof_engine_understanding.understanding import (
 
 
 def _receipt_project(root: Path) -> tuple[Path, Path]:
-    (root / "proof.txt").write_text("literal theorem bytes\n", encoding="utf-8")
+    (root / "proof.lean").write_text("-- Synthetic Lean source, not kernel-checked in this fixture\n", encoding="utf-8")
     (root / "checker.py").write_text(
         "from pathlib import Path\n"
         "count = Path('run-count.txt')\n"
@@ -38,7 +38,7 @@ def _receipt_project(root: Path) -> tuple[Path, Path]:
         "trust_mode": "kernel-only",
         "attestation_class": "current-only",
         "receipt_path": ".paper-infrastructure/receipts/test-kernel-audit.json",
-        "input_globs": ["proof.txt", "checker.py"],
+        "input_globs": ["proof.lean", "checker.py"],
         "exclude_globs": [],
         "bind_git_head": True,
         "kernel_contract": {
@@ -71,7 +71,7 @@ def _receipt_project(root: Path) -> tuple[Path, Path]:
         check=True,
     )
     subprocess.run(
-        ["git", "add", "proof.txt", "checker.py", "verification-policy.json"],
+        ["git", "add", "proof.lean", "checker.py", "verification-policy.json"],
         cwd=root,
         check=True,
     )
@@ -124,7 +124,7 @@ class UnderstandingTest(unittest.TestCase):
             "Synthetic complete fixture paper\n\n" + self.disclosure,
         )
         add("pdf", "manuscript-pdf", "paper.pdf", "Synthetic rendered artifact")
-        add("formal", "formal-source", "proof.txt")
+        add("formal", "formal-source", "proof.lean")
         add("map", "theorem-map", "theorem-map.json", {"fixture": "Example.literalTheorem"})
         self.items = [{"id": f"item-{kind}", "kind": kind, "paper_locator": f"paper.tex#{kind}",
                        "formal_locator": "Example.literalTheorem", "prerequisites": [],
@@ -683,6 +683,34 @@ class UnderstandingTest(unittest.TestCase):
             report["independent_review"]["status"],
             "disabled-by-policy",
         )
+
+    def test_init_checks_the_current_kernel_receipt_before_creating_a_session(self):
+        args = [
+            "init", "--project", str(self.root), "--session", "first-session.json",
+            "--reader", "test-reader", "--outcome", "outcome.json",
+        ]
+        key_file = self.root / "untrusted.key"
+        key_file.write_bytes(b"incorrect verification key used only by this test")
+        with patch("builtins.print"):
+            self.assertEqual(main([*args, "--key", str(key_file)]), 2)
+        self.assertFalse((self.root / "first-session.json").exists())
+        with patch("builtins.print"):
+            self.assertEqual(main([*args, "--key", str(self.key)]), 0)
+        self.assertTrue((self.root / "first-session.json").is_file())
+        self.assertEqual((self.root / "run-count.txt").read_text(), "1")
+
+    def test_signed_receipt_without_lean_source_cannot_start_a_session(self):
+        formal = next(artifact for artifact in self.artifacts if artifact["id"] == "formal")
+        formal["path"] = "checker.py"
+        formal["sha256"] = sha256_file(self.root / "checker.py")
+        self.rebind_reviews()
+        with patch("builtins.print") as output:
+            self.assertEqual(main([
+                "init", "--project", str(self.root), "--session", "first-session.json",
+                "--reader", "test-reader", "--outcome", "outcome.json", "--key", str(self.key),
+            ]), 2)
+        self.assertIn("requires the corresponding Lean source", output.call_args.args[0])
+        self.assertFalse((self.root / "first-session.json").exists())
 
     def test_init_refuses_to_overwrite_and_complete_writes_bound_receipt(self):
         self.fill(); self.save()

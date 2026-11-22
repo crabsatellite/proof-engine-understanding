@@ -1,20 +1,32 @@
 ---
 name: proof-engine-understanding
-description: Prepare a mathematical result as a kernel-only verified, linearly readable paper, then teach it through adaptive HTML and iterative reader teach-back audits. Use for full-paper outcome understanding; question discovery and external publication use separate workflows.
+description: Teach a verified mathematical result through adaptive explanations and independent reader teach-back. A formal session requires the paper draft and corresponding Lean Kernel-Only proof. Use for full-paper outcome understanding; question discovery and external publication use separate workflows.
 ---
 
 # Proof Engine Understanding
 
-Complete both a trustworthy paper/formal outcome and demonstrated understanding
-by a particular reader. This skill and the `proof-engine-understanding` runtime
-own the Proof Engine 3.0 outcome/session workflow. The independently installed
-Paper Infrastructure component supplies shared paper, profile, authorship and
-signed-verification services. Research supplies results; major-theory exploration
-stays a Research mode. Use the existing canonical project and retain its history.
+Help a particular reader understand and apply a verified mathematical result.
+Accept a PDF, manuscript source, accessible paper link, or existing project.
+Ask only for the material or learning context you genuinely need. The agent
+prepares the inventory and evidence records.
 
-Read [the workflow](references/workflow.md). On continuation, read the existing
-outcome manifest, complete inventory, session events, unresolved questions and
-last audit, then resume at the first real gap.
+## Before a formal 3.0 session
+
+Require both a readable manuscript, which may be a draft, and a corresponding
+Lean Kernel-Only proof. Verify exact statements, assumptions and dependencies,
+the current signed receipt, and the outcome readiness reviews before `session
+init`. Use Paper Infrastructure's verification-only receipt check first. Route
+missing or stale evidence to its authorized run-or-reuse workflow. A PDF-only
+request begins preparation. Preliminary explanations may proceed with the
+verification gap visible outside the formal session.
+
+In teaching, introduce technical detail when the reader needs it to follow an
+inference or test a boundary. Ask them for their own answers. Open manifests,
+commands and Skill mechanics only when relevant to their decision, an audit, or
+a reproducibility request.
+
+Read [the workflow](references/workflow.md), and follow the active phase. For a
+continuation, reopen at the first evidence or learning gap.
 
 ## Local extensions
 
@@ -26,7 +38,7 @@ only its runtime; writing and review instructions continue to use Paper
 Infrastructure's existing profile and default discovery.
 Read relevant optional `writing` or `review` instruction paths before outcome
 preparation. Public defaults contain no personal identity or house style.
-Current user instructions override historical private instructions.
+Current user instructions take precedence over stored private instructions.
 Keep the local profile, credentials and reader responses out of public exports.
 
 ## Prepare the outcome

@@ -360,6 +360,25 @@ def outcome(project: Path, relative: str) -> tuple[dict, dict[str, dict], list[d
     return manifest, artifacts, items, gaps
 
 
+def _verify_outcome_kernel(
+    project: Path, manifest: dict, artifacts: dict[str, dict], key: Path | None,
+) -> dict[str, Any]:
+    if not any(
+        artifact["role"] == "formal-source" and Path(artifact["path"]).suffix == ".lean"
+        for artifact in artifacts.values()
+    ):
+        raise ValidationError("Outcome requires the corresponding Lean source")
+    policy_artifact = artifacts[manifest["kernel_policy"]]
+    report = verify_verification_receipt(project, policy_artifact["path"], key_path=key)
+    policy = load_json(resolve_inside(project, policy_artifact["path"]))
+    receipt = load_json(resolve_inside(project, policy["receipt_path"]))
+    checked = {entry["path"]: entry["sha256"] for entry in receipt["scope"]["inputs"]}
+    for artifact in artifacts.values():
+        if artifact["role"] == "formal-source" and checked.get(artifact["path"]) != artifact["sha256"]:
+            raise ValidationError("Kernel receipt does not cover every bound formal source")
+    return report
+
+
 def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False, key: Path | None = None) -> dict[str, Any]:
     project = project.resolve()
     path = resolve_inside(project, relative)
@@ -511,16 +530,7 @@ def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False
             and final.get("fresh_task") is True and final.get("solution_shown") is False
             and final.get("gaps") == [] and all(_text(final.get(x)) for x in ("question", "answer", "assessor", "rationale"))):
         gaps.append("final-cross-item-audit")
-    kernel_report = None
-    if verify_kernel:
-        policy_artifact = artifacts[manifest["kernel_policy"]]
-        kernel_report = verify_verification_receipt(project, policy_artifact["path"], key_path=key)
-        policy = load_json(resolve_inside(project, policy_artifact["path"]))
-        receipt = load_json(resolve_inside(project, policy["receipt_path"]))
-        checked = {entry["path"]: entry["sha256"] for entry in receipt["scope"]["inputs"]}
-        for artifact in artifacts.values():
-            if artifact["role"] == "formal-source" and checked.get(artifact["path"]) != artifact["sha256"]:
-                raise ValidationError("Kernel receipt does not cover every bound formal source")
+    kernel_report = _verify_outcome_kernel(project, manifest, artifacts, key) if verify_kernel else None
     completion_path = path.with_suffix(".completion.json")
     completion_state = "missing"
     if completion_path.is_file():
@@ -560,9 +570,16 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValidationError("Refusing to overwrite an existing session")
             if not args.outcome or not _text(args.reader):
                 raise ValidationError("init requires --outcome and --reader")
-            outcome(project, args.outcome)
+            manifest_path = resolve_inside(project, args.outcome)
+            manifest_hash = sha256_file(manifest_path)
+            manifest, artifacts, _, gaps = outcome(project, args.outcome)
+            if gaps:
+                raise ValidationError("Outcome is not ready for a formal session: " + ", ".join(gaps))
+            _verify_outcome_kernel(project, manifest, artifacts, args.key)
+            if sha256_file(manifest_path) != manifest_hash:
+                raise ValidationError("Outcome changed during session initialization")
             state = {"schema_version": 1, "reader_id": args.reader, "outcome_manifest": args.outcome,
-                     "outcome_manifest_sha256": sha256_file(resolve_inside(project, args.outcome)),
+                     "outcome_manifest_sha256": manifest_hash,
                      "background": {}, "learning_artifacts": [], "interaction_review": {},
                      "events": [], "open_questions": [], "final_audit": {}}
             atomic_write(session_path, canonical_json(state))

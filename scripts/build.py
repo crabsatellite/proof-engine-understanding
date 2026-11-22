@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ARCHIVE_ROOT = f"proof-engine-understanding-{VERSION}"
 PUBLIC_FILE_NAMES = (
     Path("LICENSE"),

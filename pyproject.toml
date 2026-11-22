@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "proof-engine-understanding"
-version = "1.0.0"
+version = "1.0.1"
 description = "Proof Engine 3.0 outcome preparation and reader-understanding audits"
 readme = "README.md"
 requires-python = ">=3.11"

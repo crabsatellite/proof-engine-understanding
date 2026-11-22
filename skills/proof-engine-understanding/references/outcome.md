@@ -1,5 +1,14 @@
 # Outcome manifest
 
+The agent constructs this internal record from the actual paper, formal sources,
+inventory and performed reviews. It is not a user-supplied admission requirement.
+Start a paper-only request with reading, preparation and background diagnosis.
+Until genuine required artifacts exist, keep preparation notes and a draft
+inventory; do not call session initialization with fabricated proof/review files.
+A missing paper, Lean proof, correspondence review or current signed receipt
+blocks formal session entry. Initial paper reading and preliminary explanation
+remain preparation.
+
 Use schema_version 1 and an opaque outcome_id. The artifacts array contains
 unique id, role, project-relative path and sha256 fields. Required roles are
 manuscript-source, manuscript-pdf, formal-source, theorem-map, inventory, review,
@@ -18,9 +27,9 @@ The kernel policy uses the existing Paper Infrastructure signed-receipt schema.
 Require trust_mode=kernel-only, trust_zero=true, exact endpoint_declarations and
 only explicitly listed foundational axioms (propext, Classical.choice, Quot.sound).
 Its receipt_path must be a bound kernel-receipt artifact.
-The complete command verifies this receipt in verification-only mode, including
-signature, Git HEAD and inputs, and requires every bound formal source in scope.
-It never creates a key or executes the kernel command.
+Session init and completion verify this receipt in verification-only mode,
+including signature, Git HEAD and inputs. Every bound formal source must be in
+scope. The checks use an existing trust root and do not execute the kernel.
 Bind every formal source, imported dependency and parent-composition module needed
 by the final endpoints as formal-source artifacts. The signed input inventory must
 cover all of them, and the named final endpoints must consume the assembled chain.

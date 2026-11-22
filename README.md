@@ -1,113 +1,40 @@
 # Proof Engine Understanding
 
-Proof Engine Understanding is the independent software component for the Proof
-Engine 3.0 outcome and reader-understanding workflow. Version 1.0.0 preserves the
-reviewed schema-version-1 outcome manifests, reader sessions and completion
-receipts formerly shipped inside Paper Infrastructure.
+Software version 1.0.1.
 
-The package prepares and checks evidence for a complete, linearly readable paper,
-adaptive HTML teaching, item-by-item teach-back, and a final cross-item audit. It
-does not grade mathematical meaning by itself. Human or agent reviewers still
-make the substantive correspondence, readability, coverage, authorship and
-reader-assessment judgments recorded by the schemas.
+Start with a paper or draft. The assistant can read it and prepare the evidence. Once the draft and its Lean proof pass the entry check, Understanding 3.0 helps the reader learn the result and demonstrate that they can explain and apply it.
 
-## Component boundary
+## Give the assistant what you have
 
-Paper Infrastructure remains an independent dependency. Understanding imports
-its shared errors, canonical JSON and path helpers, authorship inspection, profile
-loader and signed verification-receipt verifier. Paper Infrastructure does not
-need Understanding for its normal paper workflows.
+“Help me understand this paper. I know basic probability and can read a short proof.” A PDF, editable draft, link, or project is enough for the assistant to **begin preparation**. Tell it your goal and starting level. The assistant reads the source, prepares the artifacts and reviews, and builds the learning plan.
 
-Install the reviewed Paper Infrastructure component first, then Understanding:
+### Entry to formal Understanding 3.0
 
-```text
-python -m pip install <paper-infrastructure-checkout-or-wheel>
-python -m pip install <proof-engine-understanding-checkout-or-wheel>
-```
+The assistant opens a formal session once all of these are ready for the same version and scope:
 
-The two local paths or wheels may also be passed to one `pip install` command.
-Paper Infrastructure 8.0.3 is the minimum compatible component and may need to
-be supplied locally until it is available from the selected package index.
+- **A readable paper or draft** that states the objects, assumptions and exact result.
+- **A Lean Kernel-Only proof** of those claims, including their mathematical dependencies, with a current signed verification receipt and only the declared foundational axioms.
+- **Paper-to-Lean correspondence and readiness reviews** that bind the proof to the intended mathematics and the learning inventory.
 
-If the Paper component is absent, Understanding exits with an installation error.
-It never treats a missing dependency or verification receipt as a pass.
+If something is missing, name the first missing result or evidence and prepare it before opening a session. A PDF-only request can receive a first preliminary explanation as soon as the assistant reads the source. Formalization can continue separately with its verification status visible. A draft is fine. The formal gate concerns mathematical correctness and correspondence. Install the current source or the matching wheel so the runtime enforces it.
 
-## Commands
+## Setup for the assistant
 
-```text
+Start from an accessible checkout or a supplied distribution. Each linked private repository requires its own granted access. For a fresh setup, create an environment with `python -m venv .venv` and use its Python and CLI executables.
+
+Use Python 3.11 or newer. In one isolated environment install both this [Understanding checkout](https://github.com/crabsatellite/proof-engine-understanding) and the [Paper Infrastructure checkout](https://github.com/crabsatellite/paper-infrastructure-public) at version 8.0.3 or compatible, or use their supplied wheels together:
+
+```sh
+python -m pip install "<paper-infrastructure-checkout-or-wheel>" "<understanding-checkout-or-wheel>"
 proof-engine-understanding --version
-proof-engine-understanding profile status
-proof-engine-understanding profile instructions --topic writing
-proof-engine-understanding session init --project <project> --outcome <manifest> --session <path> --reader <opaque-id>
-proof-engine-understanding session check --project <project> --session <path>
-proof-engine-understanding session complete --project <project> --session <path> --key <existing-key>
-proof-engine-understanding session verify-completion --project <project> --session <path> --key <existing-key>
 ```
 
-For compatibility, the four session commands may be used without the `session`
-word. Completion verifies an existing signed Paper Infrastructure receipt in
-verification-only mode. It never creates a key or starts a proof command.
+Load the entire [`skills/proof-engine-understanding` folder](skills/proof-engine-understanding). In Codex, copy it to `.agents/skills/` in the target project or to `~/.agents/skills/` for user-wide use, then invoke `$proof-engine-understanding`. Compare any existing installation before replacing it. Other assistants can read [SKILL.md](skills/proof-engine-understanding/SKILL.md) and follow its references directly. Use the same Python environment for the scripts. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
-## Skill runtime selection
+## Teach and check
 
-The skill wrappers work with installed packages. For source checkouts, they
-accept `--runtime <understanding-src>` and `--paper-runtime <paper-src>`.
-`PROOF_ENGINE_UNDERSTANDING_RUNTIME` and `PAPER_INFRASTRUCTURE_RUNTIME` provide
-the same explicit selections.
+Explain each definition or proof step at the point where the reader needs it. Ask a short background question if it changes the route. During teaching, the reader can pause at any step and the AI adjusts the explanation. During assessment, the reader retells, reasons and solves a new task independently. The AI records the response, checks it against the paper and teaches again where needed.
 
-An optional local selector may be stored at
-`~/.config/proof-engine/understanding.private.json`, or selected with
-`PROOF_ENGINE_UNDERSTANDING_CONFIG`:
+The user supplies the learning goal and their own answers. The AI handles the inventory, manifests, receipts and session files. Introduce verification or Skill internals when they explain a blocker, change the claim, or the user asks to reproduce them.
 
-```json
-{
-  "schema_version": 1,
-  "runtime": {
-    "path": "<proof-engine-understanding-checkout>/src"
-  }
-}
-```
-
-This file selects only the Understanding runtime. Writing and review preferences,
-including their instruction paths and the Paper runtime pointer, remain in Paper
-Infrastructure's existing profile and are loaded by that component. Public files
-contain no personal profile or machine path.
-
-## Development
-
-For an installed development environment, install both local components and the
-Understanding development dependencies:
-
-```text
-python -m pip install <paper-infrastructure-checkout-or-wheel> ".[dev]"
-python -m pytest
-```
-
-To test both source trees without installing either package, select their `src`
-directories explicitly. In PowerShell:
-
-```powershell
-$env:PYTHONPATH="<proof-engine-understanding-checkout>\src;<paper-infrastructure-checkout>\src"
-$env:PAPER_INFRASTRUCTURE_CONFIG=""
-$env:PROOF_ENGINE_UNDERSTANDING_CONFIG=""
-Remove-Item Env:PAPER_INFRASTRUCTURE_RUNTIME -ErrorAction SilentlyContinue
-Remove-Item Env:PROOF_ENGINE_UNDERSTANDING_RUNTIME -ErrorAction SilentlyContinue
-python -m pytest
-```
-
-Build the wheel, source distribution and curated source archive with:
-
-```text
-python scripts/build.py
-```
-
-The build stages only the curated public source set. It excludes private/profile,
-session, key and credential directories; private, environment, key, PEM and
-credential filenames; bytecode; caches; and source snapshots. It rejects embedded
-absolute Windows paths. Build subprocesses disable default private-profile
-discovery.
-
-The software is MIT licensed. Proof Engine method citations and truthful
-human-responsibility disclosures belong in each paper according to the actual
-framework components and participation recorded for that project.
-
+For the exact formal gate and teaching workflow, see [the workflow](PROOF_ENGINE_3_WORKFLOW.md) and [session commands](skills/proof-engine-understanding/references/session-records.md). An understanding result concerns one reader and one version. [Showcase](https://github.com/crabsatellite/proof-engine-showcase) addresses how strangers can learn from a self-contained page.

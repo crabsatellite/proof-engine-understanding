@@ -3,12 +3,20 @@
 The checker validates structure, hashes and coverage. It is neither an AI grader
 nor a mathematical prover. Do not publish a session or fabricate its evidence.
 
-Start from the outcome format in [outcome requirements](outcome.md).
+The agent prepares the outcome format in [outcome requirements](outcome.md).
+For first use with only a paper, follow the workflow's entry/preparation stage:
+read the source, interview the reader and keep preparation notes and a draft
+inventory. The reader need not provide a manifest or an earlier Proof Engine
+handoff. Missing required artifacts means the agent has preparation work to do;
+it must not fabricate files or mark provisional teaching as mastered.
 
 Session fields: schema_version=1, opaque reader_id, outcome_manifest (relative
 path), outcome_manifest_sha256, background, learning_artifacts,
 interaction_review, events, open_questions and final_audit.
-Init produces an empty incomplete record and refuses an existing path.
+Init checks manuscript and Lean proof readiness, verifies the signed kernel receipt
+against exact inputs, and produces an empty incomplete
+reader record; it refuses an existing session path. It does not bootstrap a
+paper-only request or generate formalization, reviews or signed receipts.
 
 Background records language, goal, an observation based on the reader's answers,
 and nonempty paper-specific probes. Each probe keeps its prompt, raw response and
@@ -54,8 +62,8 @@ Installed packages are discovered automatically. For source checkouts, add
 Understanding private profile selects only the Understanding runtime; the wrapper
 uses Paper Infrastructure's existing profile runtime pointer and leaves its
 writing/review preferences unchanged. An optional --key selects an existing
-receipt trust root. The checker never creates/prints keys and never executes a
-proof command.
+receipt trust root. Add `--key <existing-key>` when an existing trust root needs to be selected explicitly. The checker
+never creates or prints keys and never executes a proof command.
 
 Check reports evidence_complete separately from kernel_verified and complete.
 Complete verifies the existing signed kernel receipt and emits a local

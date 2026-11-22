@@ -1,11 +1,41 @@
 # Proof Engine 3.0 — understand the outcome
 
-Proof Engine 3.0 adds outcome preparation and demonstrated reader understanding
+Proof Engine 3.0 provides outcome preparation and demonstrated reader understanding
 to independently installed Paper Infrastructure and Research components.
 Proof Engine Understanding owns this outcome/session workflow and consumes
 Paper Infrastructure's shared paper and signed-verification services.
-Major-theory exploration remains a Research mode; historical labels retain their
-original meaning. Starting this workflow authorizes no publication or cleanup.
+Major-theory exploration is a Research mode.
+Starting this workflow authorizes no publication or cleanup.
+
+## Entry: a paper or result project
+
+The reader may supply a PDF, manuscript source, an accessible paper link or an
+existing result project. An earlier Proof Engine run and its handoff files are
+optional. The agent locates and reads the material, establishes its exact scope,
+and creates the preparation records, learning inventory and outcome manifest.
+Do not require the reader to write or fetch a manifest before starting.
+
+When no manifest exists, start outcome preparation and the reader-background
+interview. Record missing formalization, reviews or receipts as real preparation
+gaps and work on them. Bounded provisional teaching may use the available paper;
+it does not establish kernel verification or earn reader mastery. Missing access
+to the actual paper or a necessary tool needs a specific explanation and request
+for that source/access, not a request for internal bookkeeping files.
+
+`session init --outcome` consumes an agent-prepared, hash-bound outcome. It is
+used after genuine required artifacts exist. Before that point, keep preparation
+notes, a draft inventory and raw reader questions in permitted project locations.
+Do not invent sources, reviews, receipts or pass records to enter the checker.
+After preparation, bind the outcome and perform the current teaching and fresh
+audits required below. The final completion contract is unchanged.
+
+## Gate for formal 3.0 entry
+
+Open the formal session only after the outcome contains a readable paper or draft
+and the matching Lean Kernel-Only proof, with a current signed receipt and
+passing correspondence and readiness reviews. Paper-only input starts the
+preparation phase. Any explanation during that phase remains preliminary and is
+recorded outside the formal reader session.
 
 ## A. Prepare a trustworthy, readable outcome
 

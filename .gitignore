@@ -4,6 +4,7 @@
 !/LICENSE
 !/MANIFEST.in
 !/README.md
+!/AGENTS.md
 !/PROOF_ENGINE_3_WORKFLOW.md
 !/pyproject.toml
 !/src/
