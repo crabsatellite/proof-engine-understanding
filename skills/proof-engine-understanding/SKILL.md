@@ -17,7 +17,7 @@ at the first unresolved gap for the user's requested learning goal.
 Require both a readable manuscript, which may be a draft, and a corresponding
 Lean Kernel-Only proof. Verify exact statements, assumptions and dependencies,
 the current signed receipt, and the outcome readiness reviews before `session
-init`. Use Paper Infrastructure's verification-only receipt check first. Route
+init`. Verify the existing receipt with the trusted local key first. Route
 missing or stale evidence to its authorized run-or-reuse workflow. A PDF-only
 request begins preparation. Preliminary explanations may proceed with the
 verification gap visible outside the formal session.
@@ -38,12 +38,9 @@ continuation, reopen at the first evidence or learning gap.
 
 ## Local extensions
 
-Run `python <skill>/scripts/profile.py status`. Installed runtimes are discovered
-automatically. For source checkouts, select the Understanding source with
-`--runtime <understanding-src>` and the Paper source with
-`--paper-runtime <paper-src>`. The optional local Understanding profile selects
-only its runtime; writing and review instructions continue to use Paper
-Infrastructure's existing profile and default discovery.
+Run `python <skill>/scripts/profile.py status`. Use the installed package or
+select its source with `--runtime <understanding-src>`. The optional local
+profile supports a runtime path and topic-specific instructions.
 Read relevant optional `writing` or `review` instruction paths before outcome
 preparation. Public defaults contain no personal identity or house style.
 Current user instructions take precedence over stored private instructions.

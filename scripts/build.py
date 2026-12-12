@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 ARCHIVE_ROOT = f"proof-engine-understanding-{VERSION}"
 PUBLIC_FILE_NAMES = (
     Path("LICENSE"),
@@ -43,12 +43,11 @@ FORBIDDEN_DIRECTORY_NAMES = {
     "keys",
 }
 CONFIG_VARIABLES = {
-    "PAPER_INFRASTRUCTURE_CONFIG",
     "PROOF_ENGINE_UNDERSTANDING_CONFIG",
 }
 RUNTIME_VARIABLES = {
-    "PAPER_INFRASTRUCTURE_RUNTIME",
     "PROOF_ENGINE_UNDERSTANDING_RUNTIME",
+    "PROOF_ENGINE_VERIFICATION_KEY",
 }
 
 

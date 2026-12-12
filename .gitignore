@@ -20,7 +20,7 @@ build/
 dist/
 .proof-engine/
 .proof-engine-understanding/
-.paper-infrastructure/
+.paper-*/
 *.private.*
 .env
 .env.*

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hmac
 import json
 from pathlib import Path
 import subprocess
@@ -10,9 +11,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from paper_infrastructure.errors import ValidationError
-from paper_infrastructure.io import canonical_json, sha256_bytes, sha256_file
-from paper_infrastructure.verification_receipt import run_or_reuse_verification
+from proof_engine_understanding.evidence import (
+    ValidationError, canonical_json, sha256_bytes, sha256_file, verify_verification_receipt,
+)
 from proof_engine_understanding.understanding import (
     DIMENSIONS,
     KINDS,
@@ -37,7 +38,7 @@ def _receipt_project(root: Path) -> tuple[Path, Path]:
         "receipt_id": "test-kernel-audit",
         "trust_mode": "kernel-only",
         "attestation_class": "current-only",
-        "receipt_path": ".paper-infrastructure/receipts/test-kernel-audit.json",
+        "receipt_path": "test-kernel-audit.json",
         "input_globs": ["proof.lean", "checker.py"],
         "exclude_globs": [],
         "bind_git_head": True,
@@ -76,6 +77,35 @@ def _receipt_project(root: Path) -> tuple[Path, Path]:
         check=True,
     )
     subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True)
+    # A toy command and a known test key exercise the reader without any proof jobs.
+    output = subprocess.check_output([sys.executable, "checker.py"], cwd=root, text=True)
+    files = [
+        {"path": f, "size": (root / f).stat().st_size, "sha256": sha256_file(root / f)}
+        for f in ("checker.py", "proof.lean")
+    ]
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    receipt = {k: policy[k] for k in (
+        "schema_version", "receipt_id", "trust_mode", "attestation_class", "kernel_contract"
+    )}
+    receipt.update({
+        "scope": {
+            "policy_path": policy_path.name, "policy_sha256": sha256_bytes(canonical_json(policy)),
+            "input_manifest_sha256": sha256_bytes(canonical_json(files)), "git_head": head,
+            "input_file_count": len(files), "inputs": files,
+        },
+        "command": {"argv": [sys.executable, "checker.py"], "cwd": "."},
+        "execution": {
+            "exit_code": 0, "started_at": "2000-01-01T00:00:00Z", "completed_at": "2000-01-01T00:00:01Z",
+            "duration_ms": 1000, "output_sha256": sha256_bytes(output.encode()),
+            "required_output_tokens_observed": [output.strip()],
+            "forbidden_output_tokens_absent": ["sorry", "admit"],
+        },
+        "agent": {"agent_id": "synthetic-test", "agent_runtime": "test", "thread_id": "fixture"},
+        "signer": {"scheme": "hmac-sha256", "key_id": sha256_file(key_path)[:16]},
+        "archive_evidence": [],
+    })
+    receipt["signature"] = hmac.digest(key_path.read_bytes(), canonical_json(receipt), "sha256").hex()
+    (root / policy["receipt_path"]).write_bytes(canonical_json(receipt))
     return policy_path, key_path
 
 
@@ -85,8 +115,6 @@ class UnderstandingTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.policy, self.key = _receipt_project(self.root)
-        run_or_reuse_verification(self.root, self.policy.name, agent_id="synthetic-test",
-                                 agent_runtime="test", thread_id="fixture", key_path=self.key)
         self.artifacts = []
 
         def add(item_id, role, relative, data=None):
@@ -536,6 +564,28 @@ class UnderstandingTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValidationError, "missing or drifted"):
             outcome(self.root, "outcome.json")
+
+    def test_reject_tampering_and_input_drift_without_rerun(self):
+        receipt = self.root / "test-kernel-audit.json"
+        original = receipt.read_bytes()
+        changed = json.loads(original)
+        changed["execution"]["exit_code"] = 3
+        receipt.write_bytes(canonical_json(changed))
+        with self.assertRaisesRegex(ValidationError, "signature"):
+            verify_verification_receipt(self.root, self.policy.name, key_path=self.key)
+        receipt.write_bytes(original)
+        (self.root / "checker.py").write_text("raise RuntimeError()", encoding="utf-8")
+        with self.assertRaisesRegex(ValidationError, "input bytes"):
+            verify_verification_receipt(self.root, self.policy.name, key_path=self.key)
+        self.assertEqual((self.root / "run-count.txt").read_text(), "1")
+
+    def test_trusted_key_required_and_head_bound(self):
+        with patch.dict("os.environ", {"PROOF_ENGINE_VERIFICATION_KEY": ""}):
+            with self.assertRaisesRegex(ValidationError, "trusted verification key"):
+                verify_verification_receipt(self.root, self.policy.name)
+        subprocess.run(["git", "commit", "--allow-empty", "-qm", "later"], cwd=self.root, check=True)
+        with self.assertRaisesRegex(ValidationError, "Git HEAD"):
+            verify_verification_receipt(self.root, self.policy.name, key_path=self.key)
 
     def test_all_dimensions_and_signature_required_without_rerunning(self):
         self.fill(); self.save()

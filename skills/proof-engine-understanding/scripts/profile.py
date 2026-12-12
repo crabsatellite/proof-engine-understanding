@@ -1,4 +1,4 @@
-"""Read Paper Infrastructure's optional writing and review profile."""
+"""Read Understanding's optional writing and review profile."""
 import sys
 
 from _runtime import configure_runtimes

@@ -6,25 +6,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-try:
-    from paper_infrastructure.errors import PaperInfrastructureError, ValidationError
-    from paper_infrastructure.io import (
-        atomic_write,
-        canonical_json,
-        load_json,
-        resolve_inside,
-        sha256_bytes,
-        sha256_file,
-    )
-    from paper_infrastructure.positioning import ai_authorship_hits
-    from paper_infrastructure.verification_receipt import verify_verification_receipt
-except ModuleNotFoundError as exc:
-    if exc.name == "paper_infrastructure":
-        raise ModuleNotFoundError(
-            "proof-engine-understanding requires Paper Infrastructure; "
-            "install the reviewed paper-infrastructure component first"
-        ) from exc
-    raise
+from .evidence import (
+    ValidationError, ai_authorship_hits, atomic_write, canonical_json, load_json,
+    resolve_inside, sha256_bytes, sha256_file, verify_verification_receipt,
+)
 
 __all__ = [
     "DIMENSIONS",
@@ -593,7 +578,7 @@ def inspect_session(project: Path, relative: str, *, verify_kernel: bool = False
                        and prior.get("independent_review") == independent_review
                        and prior.get("human_endpoint_review") == human_review_assurance)
             completion_state = ("current" if verify_kernel and not gaps else "matching-session-unverified") if matches else "stale"
-        except (PaperInfrastructureError, ValueError, TypeError):
+        except (ValueError, TypeError):
             completion_state = "invalid"
     return {"schema_version": 1, "outcome_id": manifest["outcome_id"], "reader_id": state["reader_id"],
             "covered_dimensions": len(items) * 4 - sum(x.startswith("mastery:") for x in gaps),
@@ -660,7 +645,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "verify-completion":
             return 0 if report["complete"] and report["completion_receipt"] == "current" else 1
         return 0 if (report["complete"] if args.command == "complete" else report["evidence_complete"]) else 1
-    except (PaperInfrastructureError, OSError, TypeError, ValueError, KeyError) as exc:
+    except (OSError, TypeError, ValueError, KeyError) as exc:
         print(json.dumps({"complete": False, "error": str(exc)}, ensure_ascii=False))
         return 2
 

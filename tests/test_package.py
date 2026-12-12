@@ -14,8 +14,6 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-import paper_infrastructure
-
 from proof_engine_understanding import FRAMEWORK_GENERATION, __version__
 from proof_engine_understanding.cli import main
 
@@ -56,16 +54,14 @@ class PackageTest(unittest.TestCase):
 
     def test_build_environment_disables_default_private_discovery(self) -> None:
         selected = {
-            "PAPER_INFRASTRUCTURE_CONFIG": "paper-private.json",
+            "PROOF_ENGINE_VERIFICATION_KEY": "signer.key",
             "PROOF_ENGINE_UNDERSTANDING_CONFIG": "understanding-private.json",
-            "PAPER_INFRASTRUCTURE_RUNTIME": "paper-runtime",
             "PROOF_ENGINE_UNDERSTANDING_RUNTIME": "understanding-runtime",
         }
         with patch.dict(os.environ, selected, clear=False):
             environment = BUILD._neutral_environment()
-        self.assertEqual(environment["PAPER_INFRASTRUCTURE_CONFIG"], "")
+        self.assertNotIn("PROOF_ENGINE_VERIFICATION_KEY", environment)
         self.assertEqual(environment["PROOF_ENGINE_UNDERSTANDING_CONFIG"], "")
-        self.assertNotIn("PAPER_INFRASTRUCTURE_RUNTIME", environment)
         self.assertNotIn("PROOF_ENGINE_UNDERSTANDING_RUNTIME", environment)
 
     def test_temp_build_excludes_private_files_from_all_artifacts(self) -> None:
@@ -129,7 +125,8 @@ class PackageTest(unittest.TestCase):
                 for marker in private_markers:
                     with self.subTest(artifact=label, marker=marker):
                         self.assertNotIn(marker, lowered)
-            self.assertEqual(len(source_names), 22)
+            self.assertEqual(len(source_names), 23)
+            self.assertIn("proof_engine_understanding/evidence.py", wheel_names)
             self.assertTrue(
                 any(name.endswith("proof_engine_understanding/understanding.py")
                     for name in wheel_names)
@@ -143,16 +140,16 @@ class PackageTest(unittest.TestCase):
         output = io.StringIO()
         with patch("sys.stdout", output):
             self.assertEqual(main(["--version"]), 0)
-        self.assertEqual(__version__, "1.0.2")
+        self.assertEqual(__version__, "1.1.0")
         self.assertEqual(FRAMEWORK_GENERATION, "3.0")
         self.assertEqual(
             output.getvalue().strip(),
-            "proof-engine-understanding 1.0.2 (Proof Engine 3.0)",
+            "proof-engine-understanding 1.1.0 (Proof Engine 3.0)",
         )
 
-    def test_profile_status_reuses_paper_profile_loader(self) -> None:
+    def test_profile_status_reads_selected_local_profile(self) -> None:
         with tempfile.TemporaryDirectory(prefix="understanding-profile-") as raw:
-            profile = Path(raw) / "paper.private.json"
+            profile = Path(raw) / "understanding.private.json"
             profile.write_text(
                 json.dumps(
                     {
@@ -166,7 +163,7 @@ class PackageTest(unittest.TestCase):
             with (
                 patch.dict(
                     os.environ,
-                    {"PAPER_INFRASTRUCTURE_CONFIG": str(profile)},
+                    {"PROOF_ENGINE_UNDERSTANDING_CONFIG": str(profile)},
                     clear=False,
                 ),
                 patch("sys.stdout", output),
@@ -176,7 +173,7 @@ class PackageTest(unittest.TestCase):
             self.assertTrue(report["configured"])
             self.assertEqual(report["sections"], ["instructions"])
 
-    def test_module_entrypoint_accepts_version_without_paper_import(self) -> None:
+    def test_version_without_site_packages(self) -> None:
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(REPO / "src")
         completed = subprocess.run(
@@ -190,9 +187,9 @@ class PackageTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(completed.returncode, 0, completed.stdout)
-        self.assertIn("proof-engine-understanding 1.0.2", completed.stdout)
+        self.assertIn("proof-engine-understanding 1.1.0", completed.stdout)
 
-    def test_session_command_fails_clearly_without_paper_component(self) -> None:
+    def test_session_command_checks_records_without_site_packages(self) -> None:
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(REPO / "src")
         completed = subprocess.run(
@@ -216,9 +213,9 @@ class PackageTest(unittest.TestCase):
             check=False,
         )
         self.assertNotEqual(completed.returncode, 0)
-        self.assertIn("Paper Infrastructure is required", completed.stdout)
+        self.assertIn("missing.json", json.loads(completed.stdout)["error"])
 
-    def test_skill_wrapper_accepts_both_explicit_source_runtimes(self) -> None:
+    def test_skill_wrapper_accepts_standalone_source_runtime(self) -> None:
         script = (
             REPO
             / "skills"
@@ -226,17 +223,14 @@ class PackageTest(unittest.TestCase):
             / "scripts"
             / "profile.py"
         )
-        paper_src = Path(paper_infrastructure.__file__).resolve().parents[1]
         environment = os.environ.copy()
-        environment["PAPER_INFRASTRUCTURE_CONFIG"] = ""
+        environment["PROOF_ENGINE_UNDERSTANDING_CONFIG"] = ""
         completed = subprocess.run(
             [
                 sys.executable,
                 str(script),
                 "--runtime",
                 str(REPO / "src"),
-                "--paper-runtime",
-                str(paper_src),
                 "status",
             ],
             cwd=Path(tempfile.gettempdir()),

@@ -4,34 +4,43 @@
 
 Explain the result in your own words and apply it to a new example.
 
-[Research 2.0](https://github.com/crabsatellite/proof-engine-research) · [Infrastructure 1.0](https://github.com/crabsatellite/proof-engine-infrastructure) · [Paper Infrastructure](https://github.com/crabsatellite/paper-infrastructure-public) · **Understanding 3.0** · [Showcase 4.0](https://github.com/crabsatellite/proof-engine-showcase)
+[Research 2.0](https://github.com/crabsatellite/proof-engine-research) · [Infrastructure 1.0](https://github.com/crabsatellite/proof-engine-infrastructure) · **Understanding 3.0** · [Showcase 4.0](https://github.com/crabsatellite/proof-engine-showcase)
 
 [Start here](#give-the-assistant-what-you-have) · [First project](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/first-project.md) · [Resume existing work](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/entry-points.md)
 
 ## How the tools fit together
 
-Start here with a paper. You can ask for a preliminary explanation while the proof is being checked. Once you can explain and apply the verified result independently, use Showcase to teach it to someone else.
+Bring a paper or draft directly to Understanding. A first explanation can start while the proof is being checked. If a proof gap emerges, return to Research. Once you can explain the result and apply it independently, you can teach it through Showcase.
 
 ```mermaid
 flowchart TD
-    R["Research 2.0<br/>Investigate a question"]
-    R -. "Optional" .-> I["Infrastructure 1.0<br/>Track dependencies"]
-    R --> P["Paper Infrastructure<br/>Match paper and proof"]
-    I --> P
-    P -->|"Human review"| U["Understanding 3.0<br/>Explain and apply it"]
-    U -->|"Proof gap"| R
+    T(["I have a topic"]) --> R["Research 2.0<br/>Propose a new question"]
+    Q(["I have a question"]) --> W["Work on the question"]
+    O(["I want an open problem"]) --> R2["Research 2.0<br/>Search public problems"]
+    R --> W
+    R2 --> W
+    W --> D["Research 2.0<br/>Develop a solution"]
+    W --> I["Infrastructure 1.0<br/>Check a claim or proof"]
+    D -. "Optional" .-> I
+    D --> E["Result and evidence"]
+    I --> E
+    B(["I already have a result"]) --> E
+    E -->|"Verified draft and proof"| U["Understanding 3.0<br/>Explain and apply it"]
+    E -->|"Result with a source"| S["Showcase 4.0<br/>Teach a new reader"]
+    U -->|"Proof gap"| D
     U -->|"Try again"| U
-    U --> S["Showcase 4.0<br/>Teach a new reader"]
+    U --> S
     S --> A(["A reader tries the idea"])
-    A -->|"Needs clarification"| S
-    A -->|"New question"| R
+    A -->|"Revise"| S
+    A -->|"New question"| W
+    A -->|"New topic"| R
     classDef here fill:#115e59,stroke:#2dd4bf,stroke-width:3px,color:#ffffff
     class U here
 ```
 
-The numbers mark generations of Proof Engine. For a first project, begin with Research. If you already have a proof, draft or teaching example, start where it fits.
+Research can propose questions, find public problems or develop solutions. The highlighted box shows where this repository fits.
 
-Software version 1.0.2.
+Software version 1.1.0.
 
 ## Give the assistant what you have
 
@@ -58,12 +67,19 @@ correspondence check. Demonstrated understanding is assessed during the session.
 
 Clone [this repository](https://github.com/crabsatellite/proof-engine-understanding) or download its source. From the repository root, create a project environment with `python -m venv .venv` and use its Python and CLI executables.
 
-Use Python 3.11 or newer. In one isolated environment install both this [Understanding checkout](https://github.com/crabsatellite/proof-engine-understanding) and the [Paper Infrastructure checkout](https://github.com/crabsatellite/paper-infrastructure-public) at version 8.0.3 or compatible, or use their supplied wheels together:
+Use Python 3.11 or newer. From this checkout, run the following in the project environment.
 
-```sh
-python -m pip install "<paper-infrastructure-checkout-or-wheel>" "<understanding-checkout-or-wheel>"
+~~~sh
+python -m pip install .
 proof-engine-understanding --version
-```
+proof-engine-understanding init --help
+~~~
+
+The session checker is self-contained. Formal sessions also need Git, the
+[reviewed outcome and signed kernel receipt](skills/proof-engine-understanding/references/outcome.md)
+from your trusted proof runner, and its verification key. Pass a trusted key
+path with `--key` or `PROOF_ENGINE_VERIFICATION_KEY`. Keep the key outside the
+project. The checker verifies existing evidence and never starts a proof job.
 
 Load the entire [`skills/proof-engine-understanding` folder](skills/proof-engine-understanding). In Codex, copy it to `.agents/skills/` in the target project or to `~/.agents/skills/` for user-wide use, then invoke `$proof-engine-understanding`. Compare any existing installation before replacing it. Other assistants can read [SKILL.md](skills/proof-engine-understanding/SKILL.md) and follow its references directly. Use the same Python environment for the scripts. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 

@@ -59,13 +59,15 @@ python <skill>/scripts/understanding_session.py check --project <project> --sess
 python <skill>/scripts/understanding_session.py complete --project <project> --session <path>
 ```
 
-Installed packages are discovered automatically. For source checkouts, add
-`--runtime <understanding-src>` and `--paper-runtime <paper-src>`. The optional
-Understanding private profile selects only the Understanding runtime; the wrapper
-uses Paper Infrastructure's existing profile runtime pointer and leaves its
-writing/review preferences unchanged. An optional --key selects an existing
-receipt trust root. Add `--key <existing-key>` when an existing trust root needs to be selected explicitly. The checker
-never creates or prints keys and never executes a proof command.
+For a source checkout, add `--runtime <understanding-src>`. To select an
+optional local profile, set `PROOF_ENGINE_UNDERSTANDING_CONFIG` to its path.
+The default file is `~/.config/proof-engine/understanding.private.json`.
+It accepts `schema_version: 1`, an optional `runtime.path` and an optional
+`instructions` object with lists of local paths for writing or review.
+
+Use `--key <existing-key>` or `PROOF_ENGINE_VERIFICATION_KEY` for init,
+complete and verify-completion. The checker never creates or prints keys and
+never executes a proof command. See [verification input](outcome.md#verification-input).
 
 Check reports evidence_complete separately from kernel_verified and complete.
 Complete verifies the existing signed kernel receipt and emits a local

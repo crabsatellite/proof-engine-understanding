@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Callable
@@ -12,61 +13,54 @@ from .version import FRAMEWORK_GENERATION, __version__
 SESSION_COMMANDS = {"init", "check", "complete", "verify-completion"}
 
 
-def _dependency_error(exc: ModuleNotFoundError) -> SystemExit:
-    if (
-        exc.name == "paper_infrastructure"
-        or "Paper Infrastructure" in str(exc)
-        or "paper-infrastructure" in str(exc)
-    ):
-        return SystemExit(
-            "Paper Infrastructure is required. Install the reviewed "
-            "paper-infrastructure component before proof-engine-understanding."
-        )
-    return SystemExit(str(exc))
-
-
 def _session_main(args: list[str]) -> int:
-    try:
-        from .understanding import main as understanding_main
-    except ModuleNotFoundError as exc:
-        raise _dependency_error(exc) from exc
-    return understanding_main(args)
+    from .understanding import main as run_session
+    return run_session(args)
+
+
+def _profile() -> tuple[Path, dict]:
+    path = Path.home() / ".config" / "proof-engine" / "understanding.private.json"
+    selected = os.environ.get("PROOF_ENGINE_UNDERSTANDING_CONFIG")
+    if selected is not None:
+        if not selected.strip():
+            return path, {}
+        path = Path(selected).expanduser()
+    elif not path.is_file():
+        return path, {}
+    from .evidence import load_json
+    profile = load_json(path)
+    if profile.get("schema_version") != 1 or not isinstance(profile.get("instructions", {}), dict):
+        raise ValueError("Expected a version 1 Understanding profile")
+    return path, profile
 
 
 def _profile_main(args: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="proof-engine-understanding profile",
-        description=(
-            "Read Paper Infrastructure's optional local writing and review "
-            "profile without exporting private values."
-        ),
+        description="Inspect optional local Understanding instructions.",
     )
     parser.add_argument("command", choices=("status", "instructions"))
     parser.add_argument("--topic", default="writing")
     parsed = parser.parse_args(args)
     try:
-        from paper_infrastructure.personal_config import (
-            instruction_paths,
-            load_profile,
-        )
-    except ModuleNotFoundError as exc:
-        raise _dependency_error(exc) from exc
-    if parsed.command == "status":
-        profile = load_profile()
-        print(
-            json.dumps(
-                {
-                    "configured": bool(profile),
-                    "schema_version": profile.get("schema_version"),
-                    "sections": sorted(
-                        key for key in profile if key != "schema_version"
-                    ),
-                }
-            )
-        )
-    else:
-        for path in instruction_paths(parsed.topic):
-            print(Path(path))
+        path, profile = _profile()
+        if parsed.command == "status":
+            print(json.dumps({
+                "configured": bool(profile),
+                "schema_version": profile.get("schema_version"),
+                "sections": sorted(set(profile) - {"schema_version"}),
+            }))
+        else:
+            values = profile.get("instructions", {}).get(parsed.topic, [])
+            if not isinstance(values, list) or not all(isinstance(x, str) and x.strip() for x in values):
+                raise ValueError("Instruction paths must be a list of nonempty strings")
+            paths = [(path.parent / value).resolve() for value in values]
+            if any(not p.is_file() for p in paths):
+                raise ValueError("Configured instruction file is missing")
+            for item in paths:
+                print(item)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc
     return 0
 
 

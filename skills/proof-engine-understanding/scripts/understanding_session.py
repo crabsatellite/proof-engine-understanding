@@ -1,4 +1,4 @@
-"""Locate both runtimes and run the local reader-session checker."""
+"""Locate Understanding and run the local reader-session checker."""
 import sys
 
 from _runtime import configure_runtimes

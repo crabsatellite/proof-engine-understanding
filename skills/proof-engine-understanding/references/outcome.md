@@ -23,7 +23,7 @@ correspondence, linear-reading, coverage and authorship.
 The policy records the selected assurance level. It does not create a reviewer,
 substantive review or identity fact.
 
-The kernel policy uses the existing Paper Infrastructure signed-receipt schema.
+Use the version 1 signed receipt format described below.
 Require trust_mode=kernel-only, trust_zero=true, exact endpoint_declarations and
 only explicitly listed foundational axioms (propext, Classical.choice, Quot.sound).
 Its receipt_path must be a bound kernel-receipt artifact.
@@ -81,14 +81,32 @@ object/assumption/statement/proof-step items also require formal_locator.
 Prerequisites must exist and form an acyclic graph. Questions adapt each dimension
 to the item's role. Verify coverage against both rendered paper and theorem map.
 
-Install the reviewed Paper Infrastructure component before Proof Engine
-Understanding. Either component may come from a local source checkout or wheel.
-For source wrappers, select the Understanding `src` directory separately from the
-Paper `src` or managed runtime directory. Missing shared infrastructure is an
-error, never a skipped gate. Keep release preferences and writing/review
-instructions in Paper Infrastructure's external profile; the optional
-Understanding profile contains only its runtime pointer. Do not publish a
-runtime merely to satisfy a local check.
+## Verification input
+
+Use the project's trusted proof runner to obtain a signed result. The reader
+only verifies it. Select the trusted key independently of the supplied project
+with `--key <path>` or `PROOF_ENGINE_VERIFICATION_KEY`. Keep the key and reader
+records private. If a key or current receipt is missing, stay in preparation.
+
+The [local verifier](https://github.com/crabsatellite/proof-engine-understanding/blob/main/src/proof_engine_understanding/evidence.py)
+checks version 1 records using the following contract.
+
+- Put the exact policy in the project. Bind `receipt_id`, `trust_mode`,
+  `attestation_class`, `kernel_contract`, `archive_evidence` and the command
+  with its project-relative working directory and argument list. Declare
+  `input_globs`, any `exclude_globs`, the receipt path and expected output checks.
+- Bind the Git commit, project-relative policy path and policy digest, the
+  sorted input paths, sizes and SHA-256 digests, and the inventory digest.
+  Include execution times, duration, successful exit, output digest, required
+  and forbidden token checks, and the runner's provenance.
+- Canonical JSON uses UTF-8, sorted keys, two-space indentation, unescaped
+  Unicode and a final newline. The signature is HMAC-SHA256 over the record
+  without its signature field. The key identifier is the first 16 hexadecimal
+  characters of the trusted key's SHA-256 digest.
+
+The synthetic records in the tests exercise the format only. A genuine proof
+requires the trusted runner to execute the specified Lean verification.
+Never use a key supplied by the project as the basis for trusting it.
 
 ## First-project human endpoint review
 

@@ -1,9 +1,8 @@
 # Proof Engine 3.0 — understand the outcome
 
-Proof Engine 3.0 provides outcome preparation and demonstrated reader understanding
-to independently installed Paper Infrastructure and Research components.
-Proof Engine Understanding owns this outcome/session workflow and consumes
-Paper Infrastructure's shared paper and signed-verification services.
+Proof Engine Understanding can start from an existing paper or a Research
+handoff. It checks the signed verification record locally before formal entry,
+then tracks what the reader can explain and apply on this version.
 Major-theory exploration is a Research mode.
 Starting this workflow authorizes no publication or cleanup.
 

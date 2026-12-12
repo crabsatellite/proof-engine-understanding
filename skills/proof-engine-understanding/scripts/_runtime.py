@@ -1,4 +1,4 @@
-"""Select Understanding and Paper Infrastructure runtimes without fixed paths."""
+"""Locate the installed Understanding package or a selected source checkout."""
 from __future__ import annotations
 
 import importlib.util
@@ -8,8 +8,6 @@ from pathlib import Path
 
 UNDERSTANDING_CONFIG_ENV = "PROOF_ENGINE_UNDERSTANDING_CONFIG"
 UNDERSTANDING_RUNTIME_ENV = "PROOF_ENGINE_UNDERSTANDING_RUNTIME"
-PAPER_CONFIG_ENV = "PAPER_INFRASTRUCTURE_CONFIG"
-PAPER_RUNTIME_ENV = "PAPER_INFRASTRUCTURE_RUNTIME"
 
 
 def _pop_option(args: list[str], name: str) -> str | None:
@@ -84,7 +82,6 @@ def _select_source(
 def configure_runtimes(raw_args: list[str]) -> list[str]:
     args = list(raw_args)
     explicit_understanding = _pop_option(args, "--runtime")
-    explicit_paper = _pop_option(args, "--paper-runtime")
     project: Path | None = None
     if "--project" in args:
         index = args.index("--project")
@@ -118,28 +115,6 @@ def configure_runtimes(raw_args: list[str]) -> list[str]:
                 project / ".proof-engine-understanding" / "runtime"
             )
 
-    paper_candidates: list[Path] = []
-    paper_strict = False
-    if explicit_paper:
-        paper_candidates.append(Path(explicit_paper).expanduser())
-        paper_strict = True
-    elif os.environ.get(PAPER_RUNTIME_ENV):
-        paper_candidates.append(Path(os.environ[PAPER_RUNTIME_ENV]).expanduser())
-        paper_strict = True
-    else:
-        configured = _runtime_from_profile(
-            _profile_path(
-                PAPER_CONFIG_ENV,
-                "paper-infrastructure.private.json",
-            ),
-            "Paper Infrastructure",
-        )
-        if configured is not None:
-            paper_candidates.append(configured)
-            paper_strict = True
-        if project is not None:
-            paper_candidates.append(project / ".paper-infrastructure" / "runtime")
-
     understanding_runtime = _select_source(
         understanding_candidates,
         package="proof_engine_understanding",
@@ -151,19 +126,7 @@ def configure_runtimes(raw_args: list[str]) -> list[str]:
             "--runtime or understanding.private.json."
         ),
     )
-    paper_runtime = _select_source(
-        paper_candidates,
-        package="paper_infrastructure",
-        module="verification_receipt",
-        explicit=paper_strict,
-        missing=(
-            "Paper Infrastructure is unavailable. Install the reviewed "
-            "paper-infrastructure component first, or select its src/runtime "
-            "directory with --paper-runtime or the existing Paper profile."
-        ),
-    )
-    for runtime in (paper_runtime, understanding_runtime):
-        if runtime is not None:
-            os.sys.path.insert(0, str(runtime))
+    if understanding_runtime is not None:
+        os.sys.path.insert(0, str(understanding_runtime))
     return args
 
