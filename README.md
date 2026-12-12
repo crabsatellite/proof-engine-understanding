@@ -1,11 +1,37 @@
 # Proof Engine Understanding
 
+**You are here · Understanding 3.0**
+
+Explain the result in your own words and apply it to a new example.
+
+[Research 2.0](https://github.com/crabsatellite/proof-engine-research) · [Infrastructure 1.0](https://github.com/crabsatellite/proof-engine-infrastructure) · [Paper Infrastructure](https://github.com/crabsatellite/paper-infrastructure-public) · **Understanding 3.0** · [Showcase 4.0](https://github.com/crabsatellite/proof-engine-showcase)
+
+[Start here](#give-the-assistant-what-you-have) · [First project](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/first-project.md) · [Resume existing work](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/entry-points.md)
+
+## How the tools fit together
+
+Start here with a paper. You can ask for a preliminary explanation while the proof is being checked. Once you can explain and apply the verified result independently, use Showcase to teach it to someone else.
+
+```mermaid
+flowchart TD
+    R["Research 2.0<br/>Investigate a question"]
+    R -. "Optional" .-> I["Infrastructure 1.0<br/>Track dependencies"]
+    R --> P["Paper Infrastructure<br/>Match paper and proof"]
+    I --> P
+    P -->|"Human review"| U["Understanding 3.0<br/>Explain and apply it"]
+    U -->|"Proof gap"| R
+    U -->|"Try again"| U
+    U --> S["Showcase 4.0<br/>Teach a new reader"]
+    S --> A(["A reader tries the idea"])
+    A -->|"Needs clarification"| S
+    A -->|"New question"| R
+    classDef here fill:#115e59,stroke:#2dd4bf,stroke-width:3px,color:#ffffff
+    class U here
+```
+
+The numbers mark generations of Proof Engine. For a first project, begin with Research. If you already have a proof, draft or teaching example, start where it fits.
+
 Software version 1.0.2.
-
-Start with a paper or draft. The assistant can read it and prepare the evidence. Once the draft and its Lean proof pass the entry check, Understanding 3.0 helps the reader learn the result and demonstrate that they can explain and apply it.
-
-For a first investigation that will produce the paper and proof as well,
-start with the [Proof Engine first-project guide](https://github.com/crabsatellite/proof-engine-research#new-to-proof-engine). You can also enter here with an existing paper and Lean proof or resume an existing reader session. [Entry points and handoffs](https://github.com/crabsatellite/proof-engine-research/blob/main/skills/proof-engine-research/references/entry-points.md)
 
 ## Give the assistant what you have
 
@@ -30,7 +56,7 @@ correspondence check. Demonstrated understanding is assessed during the session.
 
 ## Setup for the assistant
 
-Start from an accessible checkout or a supplied distribution. Each linked private repository requires its own granted access. For a fresh setup, create an environment with `python -m venv .venv` and use its Python and CLI executables.
+Clone [this repository](https://github.com/crabsatellite/proof-engine-understanding) or download its source. From the repository root, create a project environment with `python -m venv .venv` and use its Python and CLI executables.
 
 Use Python 3.11 or newer. In one isolated environment install both this [Understanding checkout](https://github.com/crabsatellite/proof-engine-understanding) and the [Paper Infrastructure checkout](https://github.com/crabsatellite/paper-infrastructure-public) at version 8.0.3 or compatible, or use their supplied wheels together:
 
