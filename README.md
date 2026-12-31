@@ -90,3 +90,11 @@ Explain each definition or proof step at the point where the reader needs it. As
 The user supplies the learning goal and their own answers. The AI handles the inventory, manifests, receipts and session files. Introduce verification or Skill internals when they explain a blocker, change the claim, or the user asks to reproduce them.
 
 For the exact formal gate and teaching workflow, see [the workflow](PROOF_ENGINE_3_WORKFLOW.md) and [session commands](skills/proof-engine-understanding/references/session-records.md). An understanding result concerns one reader and one version. [Showcase](https://github.com/crabsatellite/proof-engine-showcase) addresses how strangers can learn from a self-contained page.
+
+## Research and citation
+
+When describing a learning session, identify the result, its evidence and the task the reader completed. Distinguish an explanation with help from an independent application to a new example.
+
+[The Proof Engine Programme](https://doi.org/10.2139/ssrn.7433118) describes the research goals. [Explore all four tools](https://crabresearch.com/research/proof-engine) to choose a starting point.
+
+For this software, cite [Proof Engine Understanding v1.1.0](https://github.com/crabsatellite/proof-engine-understanding/releases/tag/v1.1.0). The number 3.0 identifies this activity within Proof Engine. The tag identifies the source code.
