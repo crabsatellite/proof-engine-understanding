@@ -23,9 +23,13 @@ flowchart TD
     W --> I["Infrastructure 1.0<br/>Check a claim or proof"]
     D -. "Optional" .-> I
     D --> E["Result and evidence"]
+    E --> P["Review the manuscript and challenge its claims"]
+    P -->|"Repair a gap"| D
+    P -->|"Complete written argument"| V["Reviewed preprint"]
+    P -->|"Verify exact statements"| K["Matching Lean proof and receipt"]
     I --> E
     B(["I already have a result"]) --> E
-    E -->|"Verified draft and proof"| U["Understanding 3.0<br/>Explain and apply it"]
+    K -->|"Verified draft and proof"| U["Understanding 3.0<br/>Explain and apply it"]
     E -->|"Result with a source"| S["Showcase 4.0<br/>Teach a new reader"]
     U -->|"Proof gap"| D
     U -->|"Try again"| U
@@ -41,6 +45,12 @@ flowchart TD
 Research can propose questions, find public problems or develop solutions. The highlighted box shows where this repository fits.
 
 Software version 1.1.0.
+
+## What needs a human judgment?
+
+A reviewed preprint can be enough for an initial explanation. For a formal session, compare the exact manuscript with the verified proof first. Then ask the learner to make a decision independently.
+
+[Try the two-observation example](https://crabresearch.com/research/proof-engine-quality?lang=en). If the sum is 3/2 and the sum of squares is 9/4, can you conclude that all four numbers are on the unit circle? Explain which additional input could settle it. The [worked cases](https://github.com/crabsatellite/proof-engine-research/blob/v1.2.0/skills/proof-engine-research/references/manuscript-review.md) are a preliminary reading exercise. Running them cannot complete a learning session.
 
 ## Give the assistant what you have
 
